@@ -59,6 +59,22 @@ class FileSystemItemScannerTest extends TestCase
         $this->assertNull($scanner->scanOne('a.txt/..'));
     }
 
+    public function testADirectoryThatCannotBeOpenedIsALevelHoldingNothing(): void
+    {
+        $closed = $this->root.'/docs/empty';
+        chmod($closed, 0000);
+
+        try {
+            if (is_readable($closed)) {
+                $this->markTestSkipped('Run as a user no directory is closed to.');
+            }
+
+            $this->assertSame([], (new FileSystemItemScanner($this->root))->scanLevel('docs/empty'));
+        } finally {
+            chmod($closed, 0777);
+        }
+    }
+
     public function testAMissingRootIsRefused(): void
     {
         $this->expectException(UnexpectedValueException::class);

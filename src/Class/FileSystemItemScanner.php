@@ -69,9 +69,18 @@ class FileSystemItemScanner
             return [];
         }
 
+        // A directory this process may not open is a level holding nothing
+        // to show, not an error: scandir() answers false there, and the
+        // warning it raises is silenced so it does not become one on its own.
+        $names = @scandir($absolute);
+
+        if (false === $names) {
+            return [];
+        }
+
         $items = [];
 
-        foreach (array_diff(scandir($absolute), ['.', '..']) as $name) {
+        foreach (array_diff($names, ['.', '..']) as $name) {
             $items[] = $this->describe($absolute.DIRECTORY_SEPARATOR.$name);
         }
 
