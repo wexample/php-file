@@ -1,0 +1,9 @@
+{
+    "title": "Sapiens — an encrypted zip with a generated password",
+    "status": "open",
+    "content": "## Context\n\nAsked by the Sapiens app (`HOME_HABILIS/local/sapiens`). Sapiens exports personal health data as a CSV inside a zip encrypted with AES-256, opened with a random password shown once to the user. The code lives in `src/Service/PatientExportService.php`. Only the packing is generic: plain PHP, no Symfony. Handing the file over is `symfony-file`'s part (brief `sapiens-one-time-download.md` there).\n\n## Expected\n\n- From one or several entries (a name and a content, or a source path), build a zip in which **every entry** is encrypted with `ZipArchive::EM_AES_256`, written to a given path or returned as a string.\n- A **password generator**: configurable length, defaulting to 20 characters, from an alphabet without ambiguous characters (no `0/O`, `1/l/I`), drawn with `random_int`. It returns the password and never stores it. Sapiens uses `ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789`, about 110 bits.\n- **Availability check**: the `zip` extension with AES support (`defined('ZipArchive::EM_AES_256')`). Without it, a named exception, never a fallback to an unencrypted zip. Sapiens hit this: its image had no `zip` extension.\n- The password never appears in an exception message.\n\n## Tests\n\n- The archive cannot be read without the password, and every entry can be read with it.\n- Several entries are all encrypted.\n- Without AES support, the named exception is thrown and no file is written.\n- Generated passwords have the requested length and alphabet, and differ from one call to the next.",
+    "author": "agent:sapiens",
+    "date_created": "2026-10-01",
+    "date_updated": "2026-10-01",
+    "journal_id": "sapiens-encrypted-zip"
+}
